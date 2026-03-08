@@ -1,0 +1,18 @@
+{
+  "domain": "blinkstick",
+  "name": "BlinkStick",
+  "version": "1.0.0",
+  "codeowners": ["@azgooon"],
+  "config_flow": true,
+  "dependencies": ["usb"],
+  "documentation": "https://github.com/azgooon/ha-blinkstick",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "requirements": ["blinkstick==1.2.0"],
+  "usb": [
+    {
+      "vid": "20A0",
+      "pid": "41E5"
+    }
+  ]
+}

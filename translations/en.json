@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Select BlinkStick",
+        "description": "Select the BlinkStick device to add.",
+        "data": {
+          "serial": "Device"
+        }
+      },
+      "usb_confirm": {
+        "title": "BlinkStick Discovered",
+        "description": "A BlinkStick device was detected: {name}. Do you want to set it up?"
+      }
+    },
+    "abort": {
+      "already_configured": "This BlinkStick is already configured.",
+      "no_devices_found": "No BlinkStick devices found. Check USB connection."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BlinkStick Effect Settings",
+        "data": {
+          "pulse_duration": "Pulse duration (ms)",
+          "blink_delay": "Blink delay (ms)",
+          "blink_repeat": "Blink repeat count",
+          "morph_steps": "Morph smoothness (steps)"
+        }
+      }
+    }
+  }
+}
