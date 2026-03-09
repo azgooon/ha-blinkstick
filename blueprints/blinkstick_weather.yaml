@@ -1,0 +1,75 @@
+blueprint:
+  name: BlinkStick Weather Forecast
+  description: >
+    Updates a BlinkStick LED color based on current weather condition and
+    brightness based on temperature relative to UK seasonal averages.
+    Green = sunny, blue = rain, red = storms, etc.
+  domain: automation
+  input:
+    weather_entity:
+      name: Weather entity
+      description: The weather entity to monitor
+      default: weather.home
+      selector:
+        entity:
+          domain: weather
+    blinkstick_entity:
+      name: BlinkStick light entity
+      description: The BlinkStick light entity to control
+      selector:
+        entity:
+          domain: light
+    seasonal_averages:
+      name: Monthly average temperatures (°C)
+      description: >
+        Comma-separated list of 12 monthly average temperatures (Jan–Dec).
+        Default is UK averages.
+      default: "4,5,8,11,15,18,20,20,17,13,8,5"
+      selector:
+        text:
+
+triggers:
+  - entity_id: !input weather_entity
+    trigger: state
+  - minutes: /30
+    trigger: time_pattern
+
+conditions: []
+
+actions:
+  - variables:
+      weather_entity: !input weather_entity
+      blinkstick_entity: !input blinkstick_entity
+      averages_csv: !input seasonal_averages
+      condition: "{{ states(weather_entity) }}"
+      temp: "{{ state_attr(weather_entity, 'temperature') | float(10) }}"
+      month: "{{ now().month }}"
+      seasonal_avg: >-
+        {{ averages_csv.split(',')[month - 1] | float }}
+      temp_diff: "{{ temp - seasonal_avg | float }}"
+      color_map:
+        sunny: [0, 200, 0]
+        clear-night: [0, 150, 50]
+        partlycloudy: [140, 200, 0]
+        cloudy: [200, 200, 0]
+        fog: [160, 100, 200]
+        rainy: [0, 80, 255]
+        pouring: [0, 30, 255]
+        snowy: [200, 200, 255]
+        snowy-rainy: [150, 150, 255]
+        hail: [0, 220, 220]
+        lightning: [255, 0, 0]
+        lightning-rainy: [255, 40, 0]
+        windy: [255, 140, 0]
+        windy-variant: [255, 160, 30]
+        exceptional: [255, 0, 0]
+      rgb: "{{ color_map.get(condition, [128, 128, 128]) }}"
+      brightness: "{{ [[((temp_diff + 10) / 20 * 205 + 50) | int, 50] | max, 255] | min }}"
+  - action: light.turn_on
+    target:
+      entity_id: "{{ blinkstick_entity }}"
+    data:
+      rgb_color: "{{ rgb }}"
+      brightness: "{{ brightness | int }}"
+
+mode: single
